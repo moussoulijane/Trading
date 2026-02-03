@@ -1,0 +1,183 @@
+# Trading System Configuration
+# ============================
+
+system:
+  name: "AlgoTrading Pro"
+  version: "1.0.0"
+  timezone: "UTC"
+  log_level: "INFO"
+
+# Trading Instruments
+instruments:
+  primary:
+    - symbol: "EURUSD"
+      spread_pips: 0.8
+      pip_value: 0.0001
+      min_lot: 0.01
+      max_lot: 100.0
+
+    - symbol: "XAUUSD"
+      spread_pips: 30
+      pip_value: 0.01
+      min_lot: 0.01
+      max_lot: 50.0
+
+  secondary:
+    - symbol: "GBPUSD"
+      spread_pips: 1.2
+      pip_value: 0.0001
+    - symbol: "USDJPY"
+      spread_pips: 1.0
+      pip_value: 0.01
+
+# Timeframes
+timeframes:
+  available:
+    - M1
+    - M5
+    - M15
+    - M30
+    - H1
+    - H4
+    - D1
+  default: "H1"
+
+# Data Pipeline
+data:
+  cache_dir: "data/cache"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  history_years: 5
+  cache_expiry_hours: 24
+
+# Feature Engineering
+features:
+  technical_indicators:
+    ema_periods: [10, 20, 50, 200]
+    rsi_periods: [14, 21]
+    atr_period: 14
+    bb_period: 20
+    bb_std: 2.0
+    macd_fast: 12
+    macd_slow: 26
+    macd_signal: 9
+    adx_period: 14
+    stoch_k: 14
+    stoch_d: 3
+
+  time_features:
+    include_hour: true
+    include_day_of_week: true
+    include_session: true
+    sessions:
+      asian:
+        start: "00:00"
+        end: "08:00"
+      london:
+        start: "08:00"
+        end: "16:00"
+      new_york:
+        start: "13:00"
+        end: "21:00"
+
+# Backtesting
+backtesting:
+  initial_capital: 1000
+  commission: 0.0
+  slippage_model: "realistic"
+  slippage_pips: 0.5
+
+  # Data split
+  train_ratio: 0.70
+  validation_ratio: 0.15
+  test_ratio: 0.15
+
+  # Walk-forward
+  walk_forward:
+    train_window_days: 252
+    test_window_days: 63
+    min_trades_per_window: 30
+
+# Risk Management
+risk:
+  max_risk_per_trade: 0.01      # 1% of capital
+  max_daily_loss: 0.03          # 3% daily stop
+  max_positions: 2              # Maximum concurrent positions
+  max_correlation: 0.7          # Max correlation between positions
+
+  position_sizing:
+    method: "fixed_fractional"  # kelly_criterion, fixed_fractional, fixed_lots
+    kelly_fraction: 0.5         # Half-Kelly for safety
+    fixed_lots: 0.01
+
+  stop_loss:
+    method: "atr"               # atr, fixed_pips, percentage
+    atr_multiplier: 2.0
+    fixed_pips: 50
+
+  take_profit:
+    method: "risk_reward"       # risk_reward, atr, fixed_pips
+    risk_reward_ratio: 2.0
+    atr_multiplier: 3.0
+
+# ML Models
+ml:
+  random_state: 42
+
+  xgboost:
+    n_estimators: 200
+    max_depth: 5
+    learning_rate: 0.01
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 1
+    early_stopping_rounds: 50
+
+  lightgbm:
+    n_estimators: 200
+    max_depth: 5
+    learning_rate: 0.01
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+  optuna:
+    n_trials: 100
+    timeout: 3600  # 1 hour
+
+  feature_selection:
+    method: "importance"
+    top_n_features: 20
+    min_importance: 0.01
+
+# MT5 Connection
+mt5:
+  server: "XM-Real"
+  timeout: 60000
+  retries: 3
+  retry_delay: 2
+
+# Monitoring
+monitoring:
+  database: "data/trading_metrics.db"
+
+  alerts:
+    telegram:
+      enabled: true
+      chat_id: ""
+      bot_token: ""
+    email:
+      enabled: false
+      smtp_server: ""
+      smtp_port: 587
+
+  thresholds:
+    performance_deviation: 0.20   # 20% deviation from backtest
+    max_consecutive_losses: 5
+    min_sharpe_rolling: 0.5
+
+# Logging
+logging:
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  rotation: "10 MB"
+  retention: "30 days"
+  compression: "zip"
